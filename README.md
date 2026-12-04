@@ -7,7 +7,7 @@
 - **UN SDG Alignment:** SDG 8 — Target 8.3 & Target 8.10  
 
 ## Round 1 Submission Notice
-In strict compliance with **Section 3.2 and Section 5.3** of the Aethermind 2026 Official Rulebook, this repository currently contains **only the static Round 1 frontend UI mockup**. No backend services, database schemas, or ML model implementations have been written or committed prior to **December 11, 2026 (12:00 PM)**.
+In strict compliance with **Section 3.2 and Section 5.3** of the Aethermind 2026 Official Rulebook, this repository currently contains **only the static Round 1 frontend UI mockup**. No backend services, database schemas or ML model implementations have been written or committed prior to **December 11, 2026 (12:00 PM)**.
 
 ## Overview
 **Koboch** helps Microfinance Institutions (MFIs) and cooperatives in Bangladesh prevent borrower over-indebtedness and loan-stacking debt spirals before disbursement by:
