@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koboch (কবচ) — Safe Micro-Credit & Debt-Spiral Prevention Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .bn { font-family: 'Hind Siliguri', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-emerald-500/30">
+
+  <!-- Top Compliance & Brand Banner -->
+  <div class="bg-emerald-950/60 border-b border-emerald-500/20 px-4 py-2 text-center text-xs text-emerald-300">
+    Aethermind 2026 Round 1 Static UI Prototype • Team <strong>Koboch</strong> (S. M. Fahim Faisal Arnab & Omar Faruk) • UN SDG 8 (Targets 8.3 & 8.10)
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20">
+          ক
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-white">KOBOCH</h1>
+            <span class="bn text-sm font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">কবচ</span>
+          </div>
+          <p class="text-xs text-slate-400">Pre-Disbursement Over-Indebtedness & Safe-Limit Engine</p>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <nav class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">
+          1. Safe-Limit Simulator
+        </button>
+        <button onclick="switchTab('portfolio')" id="tab-portfolio" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+          2. Branch Early-Warning
+        </button>
+        <button onclick="switchTab('slip')" id="tab-slip" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+          3. Borrower Slip (বাংলা)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- TAB 1: SAFE-LIMIT & STRESS SIMULATOR -->
+    <section id="view-simulator" class="space-y-6">
+      <!-- Borrower Case Presets -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Select Representative Borrower Profile (Static Demo Presets)</p>
+          <p class="text-xs text-slate-500 mt-0.5">Test how Koboch detects hidden multi-loan stacking and recommends safe restructuring.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="loadPreset('rafiq')" id="preset-rafiq" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+            Case A: Rafiq (High Stacking Risk)
+          </button>
+          <button onclick="loadPreset('karim')" id="preset-karim" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-600">
+            Case B: Karim (Seasonal Volatility)
+          </button>
+          <button onclick="loadPreset('salma')" id="preset-salma" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-600">
+            Case C: Salma (Safe Growth)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Borrower & Proposed Loan Inputs -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-semibold text-emerald-400">APPLICANT PROFILE</span>
+              <h2 id="b-name" class="text-lg font-bold text-white mt-0.5">Rafiqul Islam — Mudi Dokan</h2>
+              <p id="b-location" class="text-xs text-slate-400">Savar Bazar Branch • Member ID #SV-4092</p>
+            </div>
+            <span id="b-streak" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">14 mo history</span>
+          </div>
+
+          <!-- Financial Metrics Grid -->
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+              <p class="text-xs text-slate-400">Weekly Net Surplus</p>
+              <p id="b-surplus" class="text-base font-bold text-white mt-1">৳ 3,200 / wk</p>
+            </div>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+              <p class="text-xs text-slate-400">Existing Kisti Obligation</p>
+              <p id="b-existing" class="text-base font-bold text-amber-400 mt-1">৳ 680 / wk (2 loans)</p>
+            </div>
+          </div>
+
+          <!-- Interactive Loan Amount & Tenure Sliders -->
+          <div class="space-y-4 pt-2">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-300">Proposed New Loan Principal</span>
+                <span id="loan-amount-label" class="text-emerald-400 font-bold text-sm">৳ 50,000</span>
+              </div>
+              <input id="loan-slider" type="range" min="15000" max="70000" step="1000" value="50000" oninput="recalculate()"
+                class="w-full accent-emerald-500 cursor-pointer bg-slate-800 h-2 rounded-lg" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>৳15,000</span>
+                <span>৳40,000</span>
+                <span>৳70,000</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-300">Repayment Tenure (Weekly Kisti)</span>
+                <span id="tenure-label" class="text-emerald-400 font-bold text-sm">40 Weeks</span>
+              </div>
+              <input id="tenure-slider" type="range" min="20" max="52" step="4" value="40" oninput="recalculate()"
+                class="w-full accent-emerald-500 cursor-pointer bg-slate-800 h-2 rounded-lg" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>20 wks</span>
+                <span>36 wks</span>
+                <span>52 wks</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Apply Safe Cap Button -->
+          <div class="pt-2">
+            <button onclick="applySafeCap()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/15">
+              Auto-Adjust to Koboch Safe Cap →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: AI Risk Output & Explainability -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Top Risk & Safe Cap Summary -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Pre-Disbursement Distress Assessment</span>
+                <div class="flex items-baseline gap-3 mt-1">
+                  <span id="risk-score" class="text-4xl font-extrabold text-rose-400">68%</span>
+                  <span id="risk-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    HIGH DEBT-SPIRAL RISK
+                  </span>
+                </div>
+              </div>
+
+              <div class="bg-slate-950 border border-emerald-500/30 rounded-xl px-4 py-3 text-right">
+                <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Koboch Safe Cap</p>
+                <p id="safe-cap-value" class="text-xl font-extrabold text-white mt-0.5">৳ 28,000</p>
+                <p id="safe-cap-kisti" class="text-xs text-slate-400">Max safe kisti: ৳ 770 / wk</p>
+              </div>
+            </div>
+
+            <!-- Installment-to-Surplus Burden Bar -->
+            <div class="mt-6">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-300">Total Weekly Kisti-to-Surplus Ratio (Safe Ceiling: 35%)</span>
+                <span id="burden-pct" class="text-rose-400 font-bold">64.4% of Net Surplus</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 relative">
+                <div id="burden-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 64.4%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1.5">
+                <span>0%</span>
+                <span class="text-emerald-400 font-semibold">35% Safe Threshold</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <!-- Breakdown Box -->
+            <div class="mt-5 grid grid-cols-3 gap-3 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-center">
+              <div>
+                <p class="text-[11px] text-slate-400">Existing Kisti</p>
+                <p id="break-existing" class="text-sm font-bold text-slate-200 mt-0.5">৳ 680/wk</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">New Loan Kisti</p>
+                <p id="break-new" class="text-sm font-bold text-slate-200 mt-0.5">৳ 1,380/wk</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">Combined Weekly</p>
+                <p id="break-total" class="text-sm font-bold text-rose-400 mt-0.5">৳ 2,060/wk</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHAP Feature Attribution Card -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-white">Explainable Risk Drivers (Planned SHAP Feature Attribution)</h3>
+                <p class="text-xs text-slate-400">Clear audit trail explaining why risk increased or decreased—not a black box.</p>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700">LightGBM + SHAP</span>
+            </div>
+            <div id="shap-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BRANCH PORTFOLIO EARLY-WARNING MONITOR -->
+    <section id="view-portfolio" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">Active Branch Borrowers (Savar)</p>
+          <p class="text-2xl font-extrabold text-white mt-1">1,420</p>
+          <p class="text-xs text-emerald-400 mt-1">94.2% within 35% safe kisti ceiling</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">Loan-Stacking Alerts Flagged</p>
+          <p class="text-2xl font-extrabold text-amber-400 mt-1">38 Borrowers</p>
+          <p class="text-xs text-slate-400 mt-1">Detected before 30-day overdue delinquency</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">Projected Default Loss Saved</p>
+          <p class="text-2xl font-extrabold text-emerald-400 mt-1">৳ 4,85,000</p>
+          <p class="text-xs text-slate-400 mt-1">Via safe-cap sizing & tenure restructuring</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Branch Early-Warning Watchlist</h2>
+            <p class="text-xs text-slate-400">Prioritized interventions for field officers before borrowers enter a debt spiral.</p>
+          </div>
+          <span class="text-xs text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">Sample Branch Dataset</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-950 text-slate-400 uppercase text-[11px]">
+              <tr>
+                <th class="px-5 py-3.5">Borrower</th>
+                <th class="px-5 py-3.5">Enterprise</th>
+                <th class="px-5 py-3.5">Active Loans</th>
+                <th class="px-5 py-3.5">Kisti Burden</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5">Recommended Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr class="hover:bg-slate-800/40">
+                <td class="px-5 py-4 font-semibold text-white">Rafiqul Islam</td>
+                <td class="px-5 py-4 text-slate-300">Mudi Dokan</td>
+                <td class="px-5 py-4 text-rose-300 font-semibold">2 External + 1 New</td>
+                <td class="px-5 py-4 font-bold text-rose-400">64.4%</td>
+                <td class="px-5 py-4"><span class="px-2 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300">High Risk</span></td>
+                <td class="px-5 py-4 text-emerald-400 font-medium">Cap new loan at ৳28,000</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="px-5 py-4 font-semibold text-white">Momena Khatun</td>
+                <td class="px-5 py-4 text-slate-300">Tailoring & Boutique</td>
+                <td class="px-5 py-4 text-amber-300 font-semibold">1 External + 1 Active</td>
+                <td class="px-5 py-4 font-bold text-amber-400">41.0%</td>
+                <td class="px-5 py-4"><span class="px-2 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300">Watchlist</span></td>
+                <td class="px-5 py-4 text-slate-300">Extend tenure +8 weeks</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="px-5 py-4 font-semibold text-white">Abdul Karim</td>
+                <td class="px-5 py-4 text-slate-300">Seasonal Vegetable Trade</td>
+                <td class="px-5 py-4 text-slate-300">1 Active</td>
+                <td class="px-5 py-4 font-bold text-amber-400">37.5%</td>
+                <td class="px-5 py-4"><span class="px-2 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300">Seasonal Dip</span></td>
+                <td class="px-5 py-4 text-slate-300">2-week monsoon grace buffer</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="px-5 py-4 font-semibold text-white">Salma Begum</td>
+                <td class="px-5 py-4 text-slate-300">Poultry & Dairy Feed</td>
+                <td class="px-5 py-4 text-slate-300">1 Active</td>
+                <td class="px-5 py-4 font-bold text-emerald-400">19.2%</td>
+                <td class="px-5 py-4"><span class="px-2 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300">Healthy</span></td>
+                <td class="px-5 py-4 text-emerald-400 font-medium">Eligible up to ৳55,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BORROWER TRANSPARENCY SLIP (BANGLA) -->
+    <section id="view-slip" class="hidden max-w-2xl mx-auto">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <span class="bn text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md">গ্রাহক নিরাপদ ঋণ তথ্যপত্র</span>
+            <h2 class="bn text-xl font-bold text-white mt-2">কবচ (Koboch) — নিরাপদ কিস্তি ও ঋণসীমা স্লিপ</h2>
+          </div>
+          <div class="text-right text-xs text-slate-400">
+            <p>সদস্য: রফিকুল ইসলাম</p>
+            <p>শাখা: সাভার বাজার</p>
+          </div>
+        </div>
+
+        <div class="bn bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">আবেদনকৃত ঋণের পরিমাণ:</span>
+            <span class="font-bold text-white">৳ ৫০,০০০</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">আপনার জন্য নিরাপদ সর্বোচ্চ ঋণসীমা:</span>
+            <span class="font-bold text-emerald-400 text-base">৳ ২৮,০০০ (৪০ সপ্তাহ)</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">নতুন প্রস্তাবিত সাপ্তাহিক কিস্তি:</span>
+            <span class="font-bold text-emerald-300">৳ ৭৭০ / সপ্তাহ</span>
+          </div>
+        </div>
+
+        <div class="bn space-y-2.5">
+          <h3 class="text-sm font-bold text-amber-300">কেন এই সীমা নির্ধারণ করা হয়েছে?</h3>
+          <ul class="text-sm text-slate-300 space-y-2 list-disc list-inside">
+            <li>আপনার ইতিমধ্যে অন্য সংস্থায় সাপ্তাহিক <strong>৳ ৬৮০</strong> কিস্তি চলমান রয়েছে।</li>
+            <li>মোট কিস্তি সাপ্তাহিক নিট আয়ের <strong>৩৫%-এর বেশি</strong> হলে পরিবার ও ব্যবসার ওপর অতিরিক্ত চাপ তৈরি হয়।</li>
+            <li>বর্তমান চলমান ঋণটি পরিশোধ শেষ হলে আপনি পরবর্তী ধাপে <strong>৳ ৫০,০০০+</strong> নিরাপদ ঋণের যোগ্য হবেন।</li>
+          </ul>
+        </div>
+
+        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 text-xs text-emerald-200 bn">
+          উদ্দেশ্য: ঋণের ফাঁদ বা এক কিস্তি শোধ করতে আরেক ঋণ নেওয়ার ঝুঁকি থেকে আপনাকে ও আপনার ব্যবসাকে সুরক্ষিত রাখা।
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const presets = {
+      rafiq: {
+        name: "Rafiqul Islam — Mudi Dokan",
+        location: "Savar Bazar Branch • Member ID #SV-4092",
+        streak: "14 mo history",
+        surplus: 3200,
+        existing: 680,
+        existingLabel: "৳ 680 / wk (2 loans)",
+        loan: 50000,
+        tenure: 40,
+        baseRisk: 22
+      },
+      karim: {
+        name: "Abdul Karim — Seasonal Agro Trade",
+        location: "Ashulia Branch • Member ID #AS-1184",
+        streak: "9 mo history",
+        surplus: 2900,
+        existing: 350,
+        existingLabel: "৳ 350 / wk (1 loan)",
+        loan: 36000,
+        tenure: 36,
+        baseRisk: 18
+      },
+      salma: {
+        name: "Salma Begum — Poultry & Feed",
+        location: "Dhamrai Branch • Member ID #DH-2901",
+        streak: "26 mo history",
+        surplus: 4400,
+        existing: 420,
+        existingLabel: "৳ 420 / wk (1 loan)",
+        loan: 30000,
+        tenure: 40,
+        baseRisk: 8
+      }
+    };
+
+    let current = presets.rafiq;
+
+    function switchTab(tab) {
+      ['simulator', 'portfolio', 'slip'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById('tab-' + id);
+        if (id === tab) {
+          btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition";
+        } else {
+          btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition";
+        }
+      });
+    }
+
+    function loadPreset(key) {
+      current = presets[key];
+      document.getElementById('b-name').textContent = current.name;
+      document.getElementById('b-location').textContent = current.location;
+      document.getElementById('b-streak').textContent = current.streak;
+      document.getElementById('b-surplus').textContent = `৳ ${current.surplus.toLocaleString()} / wk`;
+      document.getElementById('b-existing').textContent = current.existingLabel;
+      document.getElementById('loan-slider').value = current.loan;
+      document.getElementById('tenure-slider').value = current.tenure;
+      recalculate();
+    }
+
+    function recalculate() {
+      const loan = Number(document.getElementById('loan-slider').value);
+      const tenure = Number(document.getElementById('tenure-slider').value);
+
+      document.getElementById('loan-amount-label').textContent = `৳ ${loan.toLocaleString()}`;
+      document.getElementById('tenure-label').textContent = `${tenure} Weeks`;
+
+      // Flat microfinance service factor (~10% effective) for static UI demonstration
+      const newKisti = Math.round((loan * 1.10) / tenure);
+      const totalKisti = current.existing + newKisti;
+      const burdenPct = Math.min(100, Math.round((totalKisti / current.surplus) * 1000) / 10);
+
+      // Safe cap calculation at 35% surplus ceiling
+      const maxTotalKisti = Math.floor(current.surplus * 0.35);
+      const maxNewKisti = Math.max(150, maxTotalKisti - current.existing);
+      const safeCap = Math.max(10000, Math.floor(((maxNewKisti * tenure) / 1.10) / 1000) * 1000);
+
+      // Mock calibrated risk score
+      const rawRisk = Math.min(94, Math.max(7, Math.round(current.baseRisk + Math.max(0, (burdenPct - 25) * 1.18))));
+
+      document.getElementById('break-existing').textContent = `৳ ${current.existing.toLocaleString()}/wk`;
+      document.getElementById('break-new').textContent = `৳ ${newKisti.toLocaleString()}/wk`;
+      document.getElementById('break-total').textContent = `৳ ${totalKisti.toLocaleString()}/wk`;
+      document.getElementById('safe-cap-value').textContent = `৳ ${safeCap.toLocaleString()}`;
+      document.getElementById('safe-cap-kisti').textContent = `Max safe kisti: ৳ ${maxNewKisti.toLocaleString()} / wk`;
+      document.getElementById('burden-pct').textContent = `${burdenPct}% of Net Surplus`;
+
+      const bar = document.getElementById('burden-bar');
+      const scoreEl = document.getElementById('risk-score');
+      const badgeEl = document.getElementById('risk-badge');
+      const totalEl = document.getElementById('break-total');
+      const burdenText = document.getElementById('burden-pct');
+
+      bar.style.width = `${Math.min(100, burdenPct)}%`;
+      scoreEl.textContent = `${rawRisk}%`;
+
+      if (burdenPct > 42) {
+        bar.className = "h-full bg-rose-500 transition-all duration-300";
+        scoreEl.className = "text-4xl font-extrabold text-rose-400";
+        badgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+        badgeEl.textContent = "HIGH DEBT-SPIRAL RISK";
+        totalEl.className = "text-sm font-bold text-rose-400 mt-0.5";
+        burdenText.className = "text-rose-400 font-bold";
+      } else if (burdenPct > 35) {
+        bar.className = "h-full bg-amber-400 transition-all duration-300";
+        scoreEl.className = "text-4xl font-extrabold text-amber-400";
+        badgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        badgeEl.textContent = "MODERATE — ADJUST TENURE";
+        totalEl.className = "text-sm font-bold text-amber-400 mt-0.5";
+        burdenText.className = "text-amber-400 font-bold";
+      } else {
+        bar.className = "h-full bg-emerald-400 transition-all duration-300";
+        scoreEl.className = "text-4xl font-extrabold text-emerald-400";
+        badgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        badgeEl.textContent = "SAFE AFFORDABILITY ZONE";
+        totalEl.className = "text-sm font-bold text-emerald-400 mt-0.5";
+        burdenText.className = "text-emerald-400 font-bold";
+      }
+
+      // Render Mock SHAP Attribution Bars
+      const drivers = [
+        {
+          label: `Combined Weekly Kisti Burden (${burdenPct}% vs 35% ceiling)`,
+          impact: burdenPct > 35 ? `+${Math.round((burdenPct - 35) * 1.1)}%` : `-${Math.round((35 - burdenPct) * 0.8)}%`,
+          positiveRisk: burdenPct > 35,
+          width: Math.min(95, Math.max(15, Math.abs(burdenPct - 35) * 2.2))
+        },
+        {
+          label: `External Loan Stacking (${current.existingLabel})`,
+          impact: current.existing > 500 ? "+19%" : "+6%",
+          positiveRisk: current.existing > 500,
+          width: current.existing > 500 ? 68 : 25
+        },
+        {
+          label: `Verified On-Time Repayment Streak (${current.streak})`,
+          impact: "-12%",
+          positiveRisk: false,
+          width: 45
+        }
+      ];
+
+      document.getElementById('shap-list').innerHTML = drivers.map(d => `
+        <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-300 font-medium">${d.label}</span>
+            <span class="font-bold ${d.positiveRisk ? 'text-rose-400' : 'text-emerald-400'}">${d.impact} risk</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+            <div class="h-full ${d.positiveRisk ? 'bg-rose-500' : 'bg-emerald-500'}" style="width: ${d.width}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applySafeCap() {
+      const tenure = Number(document.getElementById('tenure-slider').value);
+      const maxTotalKisti = Math.floor(current.surplus * 0.35);
+      const maxNewKisti = Math.max(150, maxTotalKisti - current.existing);
+      const safeCap = Math.max(15000, Math.min(70000, Math.floor(((maxNewKisti * tenure) / 1.10) / 1000) * 1000));
+      document.getElementById('loan-slider').value = safeCap;
+      recalculate();
+    }
+
+    recalculate();
+  </script>
+</body>
+</html>
